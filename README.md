@@ -2,11 +2,13 @@
 
 Klondike (draw one) with an 8-bit home computer look, made for the Commodore Callback 8020.
 
-| C64 blue | Monochrome | Win |
+| C64 blue | Monochrome | Win (test render) |
 | --- | --- | --- |
 | ![C64 blue](docs/c64-blue.png) | ![Monochrome](docs/monochrome.png) | ![Win](docs/win.png) |
 
 ## Install on the phone
+
+Download the `.noarch.rpm` from [Releases](https://github.com/Myrcurial/harbour-solitaire-c64/releases).
 
 1. Settings -> Untrusted software -> allow.
 2. Copy the `.noarch.rpm` to the phone and open it.
@@ -23,7 +25,11 @@ Klondike (draw one) with an 8-bit home computer look, made for the Commodore Cal
 | 3 | C64 blue or green monochrome (red suits are hollow) |
 | # | sound on or off |
 
-Tapping a card does the same as moving there and pressing OK.
+### Touch
+
+Touch works too, tested on the Callback 8020. Tapping a card, pile or empty
+column is the same as moving the cursor there and pressing OK, in both auto and
+manual mode. Tap the stock to draw.
 
 ## Develop
 
