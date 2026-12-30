@@ -33,7 +33,27 @@ function wav(name, samples) {
 }
 wav("move", note("pulse", 220, 0.05, 0.2))
 wav("merge", [...note("pulse", 523, 0.05), ...note("pulse", 784, 0.09)])
-wav("win", [523, 659, 784, 1047, 784, 1047].flatMap(f => note("triangle", f, 0.13, 0.6)))
+
+// Win: a fanfare over a crowd roar made from the noise voice.
+function crowd(seconds) {
+    const n = Math.round(RATE * seconds)
+    let held = 0, smooth = 0, deep = 0
+    return Array.from({ length: n }, (_, i) => {
+        const t = i / RATE
+        if (i % 4 === 0) held = waves.noise()          // SID-style stepped noise
+        smooth += 0.35 * (held - smooth)
+        deep += 0.04 * (held - deep)
+        const swell = Math.min(1, t / 0.6) * Math.min(1, (seconds - t) / 1.2)
+        const wobble = 0.8 + 0.12 * Math.sin(2 * Math.PI * 5.3 * t) + 0.08 * Math.sin(2 * Math.PI * 1.7 * t)
+        return (smooth * 0.35 + deep * 0.9) * swell * wobble
+    })
+}
+const fanfare = [[392, 0.12], [523, 0.12], [659, 0.12], [784, 0.36], [659, 0.12], [784, 0.7],
+                 [698, 0.18], [880, 0.18], [1047, 0.9]].flatMap(([f, s]) => note("pulse", f, s, 0.3))
+const cheer = crowd(4.5)
+const mix = cheer.map((s, i) => s + (fanfare[i] || 0))
+const loudest = mix.reduce((m, s) => Math.max(m, Math.abs(s)), 0)
+wav("win", mix.map(s => s * 0.95 / loudest))
 wav("no", note("pulse", 110, 0.12, 0.3))
 
 // --- PNGs: suit symbols for the cards, and the launcher icon ---

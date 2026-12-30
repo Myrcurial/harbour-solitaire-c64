@@ -28,13 +28,15 @@ Rectangle {
     property string landed: ""      // pile that just received cards
     property int landedCount: 0
     property bool blink: true
+    property string debug: "PRESS ANY KEY"   // TEMPORARY: on-screen diagnostics
+    property string outcome: ""
 
     signal save(string json)
     signal sound(string name)
 
     readonly property var look: phosphor
-        ? { paper: "#031205", ink: "#33ff66", dim: "#1c9c40", cell: "#08240d", mark: "#ffffff" }
-        : { paper: "#40318d", ink: "#a5a5ff", dim: "#7869c4", cell: "#352879", mark: "#eeee77" }
+        ? { paper: "#031205", ink: "#33ff66", dim: "#1c9c40", cell: "#08240d" }
+        : { paper: "#40318d", ink: "#a5a5ff", dim: "#7869c4", cell: "#352879" }
 
     function pileName() {
         if (!onTop) return "t" + col
@@ -105,8 +107,12 @@ Rectangle {
     function moveCards(from, index, to) {
         var count = Logic.held(table, from, index).length
         var next = Logic.move(table, from, index, to)
-        if (!next) return false
+        if (!next) {
+            outcome = "REFUSED " + from + ">" + to
+            return false
+        }
         commit(next)
+        outcome = "MOVED " + from + ">" + to
         landed = to
         landedCount = count
         landedTimer.restart()
@@ -148,10 +154,12 @@ Rectangle {
         if (!cards.length) return say("no")
         if (!auto) {
             carry = { from: name, idx: idx, cards: cards }
+            outcome = "PICKED UP"
             landed = ""
             return
         }
         var to = Logic.best(table, name, idx)
+        if (!to) outcome = "NO MOVE FOR " + name
         if (to && moveCards(name, idx, to)) {
             if (!onTop) idx = bottom(col)
         } else {
@@ -222,7 +230,26 @@ Rectangle {
         persist()
     }
 
+    function where() {
+        return pileName() + ":" + idx + (carry ? " HOLD " + carry.from : "")
+    }
+
+    // TEMPORARY: show what each key press did, including any script error.
     Keys.onPressed: {
+        var before = where()
+        outcome = ""
+        var failure = ""
+        try {
+            handleKey(event)
+        } catch (e) {
+            failure = " ERR L" + e.lineNumber + " " + e.message
+        }
+        debug = "KEY " + event.key.toString(16) + (event.accepted ? "" : " IGNORED")
+              + (event.isAutoRepeat ? " REPEAT" : "") + " " + (auto ? "AUTO" : "MAN")
+              + "\n" + before + " > " + where() + " " + outcome + failure
+    }
+
+    function handleKey(event) {
         var direction = ""
         var ok = false
         switch (event.key) {
@@ -329,7 +356,7 @@ Rectangle {
             Frame {
                 shown: (slot.here && (!slot.cards.length || slot.column === 0 ? screen.blink : true))
                        || screen.landed === slot.name
-                tint: screen.look.mark
+                mono: screen.phosphor
             }
             MouseArea { anchors.fill: parent; onClicked: screen.tap(true, slot.column, 0) }
         }
@@ -348,7 +375,7 @@ Rectangle {
                 y: 128
                 shown: !column.cards.up.length && ((!screen.onTop && screen.col === column.number
                        && !screen.carry && !screen.won && screen.blink) || screen.landed === "t" + column.number)
-                tint: screen.look.mark
+                mono: screen.phosphor
             }
             MouseArea { y: 128; width: 64; height: 90; onClicked: screen.tap(false, column.number, 0) }
             Repeater {
@@ -370,7 +397,7 @@ Rectangle {
                     Frame {
                         shown: (face.here && index === screen.idx) || (screen.landed === "t" + column.number
                                && index >= column.cards.up.length - screen.landedCount)
-                        tint: screen.look.mark
+                        mono: screen.phosphor
                     }
                     MouseArea { anchors.fill: parent; onClicked: screen.tap(false, column.number, index) }
                 }
@@ -400,7 +427,7 @@ Rectangle {
                 value: modelData
                 mono: screen.phosphor
                 inverted: screen.blink
-                Frame { shown: true; tint: screen.look.mark }
+                Frame { shown: true; mono: screen.phosphor }
             }
         }
     }
@@ -424,6 +451,18 @@ Rectangle {
             font.pixelSize: 12
             text: "* MODE  3 COLOUR  # " + (screen.muted ? "SOUND OFF" : "SOUND ON")
         }
+    }
+
+    // TEMPORARY diagnostics, remove before release.
+    PixelText {
+        objectName: "debug"
+        x: 8
+        y: 490
+        width: 464
+        wrapMode: Text.WrapAnywhere
+        lineHeight: 1.4
+        font.pixelSize: 10
+        text: screen.debug
     }
 
     // CRT scanlines.

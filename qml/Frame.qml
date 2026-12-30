@@ -3,7 +3,8 @@ import QtQuick 2.6
 // Thick two-tone outline that stands out on light and dark alike.
 Rectangle {
     property bool shown: false
-    property color tint: "#ffffff"
+    property bool mono: false
+    readonly property color tint: mono ? "#c4ffd0" : "#eeee77"
     visible: shown
     width: 70; height: 96
     x: -3
