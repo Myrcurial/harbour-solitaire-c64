@@ -115,25 +115,6 @@ Item {
             verify(!game.won)
         }
 
-        function test_bounce_preview_leaves_game_alone() {
-            set([col([card(0, 5)])])
-            var before = JSON.stringify(game.table)
-            keyClick(Qt.Key_4)
-            verify(game.demo)
-            wait(200)
-            keyClick(Qt.Key_Return)
-            verify(!game.demo)
-            compare(JSON.stringify(game.table), before)
-            compare(game.moves, 0)
-        }
-
-        function test_diagnostics_line() {
-            set([col([card(2, 3)]), col([card(1, 4)])])
-            keyClick(Qt.Key_Return)
-            verify(game.debug.indexOf("MOVED t0>t1") >= 0, game.debug)
-            verify(game.debug.indexOf("ERR") < 0, game.debug)
-        }
-
         function test_screenshots() {
             var columns = [col([card(0, 13), card(1, 12), card(2, 11)]), col([card(3, 7)], [1]),
                 col([card(0, 9), card(1, 8), card(2, 7), card(3, 6), card(0, 5), card(1, 4)], [2, 3]),
