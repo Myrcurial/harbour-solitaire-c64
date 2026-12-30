@@ -3,6 +3,13 @@ const assert = require("assert")
 const fs = require("fs")
 const path = require("path")
 const source = fs.readFileSync(path.join(__dirname, "../qml/js/logic.js"), "utf8").replace(".pragma library", "")
+// The phone's Qt 5.6 follows the old rule: splice(start) with no count removes
+// nothing. Newer engines hide that, so refuse the short form here.
+const splice = Array.prototype.splice
+Array.prototype.splice = function (...args) {
+    assert.ok(args.length >= 2, "splice() needs a delete count on Qt 5.6")
+    return splice.apply(this, args)
+}
 const L = new Function(source + "; return { deal, move, best, draw, canDrop, isWon }")()
 const card = name => "SHCD".indexOf(name.slice(-1)) * 13
     + ["A","2","3","4","5","6","7","8","9","10","J","Q","K"].indexOf(name.slice(0, -1))

@@ -30,6 +30,7 @@ Rectangle {
     property bool blink: true
     property string debug: "PRESS ANY KEY"   // TEMPORARY: on-screen diagnostics
     property string outcome: ""
+    property string soundInfo: "-"
 
     signal save(string json)
     signal sound(string name)
@@ -457,12 +458,12 @@ Rectangle {
     PixelText {
         objectName: "debug"
         x: 8
-        y: 490
+        y: 476
         width: 464
         wrapMode: Text.WrapAnywhere
         lineHeight: 1.4
         font.pixelSize: 10
-        text: screen.debug
+        text: screen.debug + "\nSND " + screen.soundInfo
     }
 
     // CRT scanlines.

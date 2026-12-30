@@ -65,7 +65,9 @@ function move(g, from, index, to) {
     if (from === to || !canDrop(g, held(g, from, index), to)) return null
     var next = copy(g)
     var source = pile(next, from)
-    var cards = from.charAt(0) === "t" ? source.splice(index) : source.splice(-1)
+    // Always give splice a count: on Qt 5.6, splice(start) removes nothing.
+    var start = from.charAt(0) === "t" ? index : source.length - 1
+    var cards = source.splice(start, source.length - start)
     Array.prototype.push.apply(pile(next, to), cards)
     if (from.charAt(0) === "t") {
         var column = next.t[+from.charAt(1)]

@@ -29,7 +29,9 @@ Page {
         anchors.centerIn: parent
         scale: Math.min(page.width / width, page.height / height)
         onSave: stored.value = json
-        onSound: if (sounds.item) sounds.item.play(name)
+        // TEMPORARY: report what happened to each sound.
+        onSound: game.soundInfo = sounds.item ? sounds.item.play(name)
+                                              : name + " NOT LOADED " + sounds.status
         Component.onCompleted: {
             restore(stored.value)
             forceActiveFocus()

@@ -9,7 +9,7 @@
 
 Name:       harbour-solitaire-c64
 Summary:    Retro C64-style solitaire
-Version:    0.9.2
+Version:    0.9.3
 Release:    1
 License:    MIT and OFL-1.1
 URL:        https://github.com/Myrcurial/harbour-solitaire-c64
