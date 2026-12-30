@@ -18,6 +18,7 @@ Rectangle {
     property bool phosphor: false
     property bool confirmNew: false
     property bool won: false
+    property bool demo: false        // TEMPORARY: bounce preview on key 4
 
     // Cursor: top row slot (0 stock, 1 waste, 3..6 foundations) or a column.
     property bool onTop: false
@@ -158,6 +159,22 @@ Rectangle {
         }
     }
 
+    // TEMPORARY test aid: the win animation, leaving the real game alone.
+    function startDemo() {
+        var full = [[], [], [], []]
+        for (var c = 0; c < 52; c++) full[Math.floor(c / 13)].push(c)
+        demo = true
+        confirmNew = false
+        bounce.start(full)
+        say("win")
+    }
+    function stopDemo() {
+        var playing = demo && bounce.running
+        demo = false
+        if (playing) bounce.stop()
+        return playing
+    }
+
     function steer(direction) {
         var step = direction === "left" ? -1 : 1
         var sideways = direction === "left" || direction === "right"
@@ -214,12 +231,17 @@ Rectangle {
         case Qt.Key_Left: case Qt.Key_7: direction = "left"; break
         case Qt.Key_Right: case Qt.Key_9: direction = "right"; break
         case Qt.Key_Select: case Qt.Key_Return: case Qt.Key_Enter: case Qt.Key_0: ok = true; break
-        case Qt.Key_1: case Qt.Key_2: case Qt.Key_3: case Qt.Key_Asterisk: case Qt.Key_NumberSign: break
+        case Qt.Key_1: case Qt.Key_2: case Qt.Key_3: case Qt.Key_4: case Qt.Key_Asterisk: case Qt.Key_NumberSign: break
         default:
             return   // leave Back and everything else to the system
         }
         event.accepted = true
         if (event.isAutoRepeat) return
+        if (stopDemo()) return
+        if (event.key === Qt.Key_4) {   // TEMPORARY: remove before release
+            if (!won) startDemo()
+            return
+        }
 
         if (event.key === Qt.Key_2) {
             if (won || confirmNew) newGame()
@@ -241,6 +263,7 @@ Rectangle {
 
     // A tap is the same as moving the cursor there and pressing OK.
     function tap(top, column, index) {
+        if (stopDemo()) return
         if (won) {
             if (bounce.running) bounce.stop()
             else newGame()
@@ -418,7 +441,7 @@ Rectangle {
     Bounce {
         id: bounce
         anchors.fill: parent
-        visible: screen.won
+        visible: screen.won || (screen.demo && running)
         mono: screen.phosphor
     }
 

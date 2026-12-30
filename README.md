@@ -22,6 +22,7 @@ Klondike (draw one) with an 8-bit home computer look, made for the Commodore Cal
 | 2, then 2 again | new game |
 | 3 | C64 blue or green monochrome (red suits are hollow) |
 | # | sound on or off |
+| 4 | **test builds only:** preview the win animation; any key stops it |
 
 Tapping a card does the same as moving there and pressing OK.
 
