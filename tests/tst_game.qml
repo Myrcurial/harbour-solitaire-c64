@@ -21,6 +21,7 @@ Item {
             var table = { s: [], w: [], f: [[], [], [], []], t: t }
             for (var k in extra) table[k] = extra[k]
             game.restore(JSON.stringify({ table: table }))
+            game.arcadeMode = "playing"
             game.forceActiveFocus()
         }
         function press(keys) { for (var i = 0; i < keys.length; i++) keyClick(keys[i]) }
@@ -108,11 +109,40 @@ Item {
             set([col([card(0, 13)])], { f: f })
             keyClick(Qt.Key_Return)
             verify(game.won)
+            compare(game.arcadeMode, "initials")
             wait(4000)
             shot("shot-win.png")
-            keyClick(Qt.Key_Return)     // stops the animation
-            keyClick(Qt.Key_Return)     // deals again
+            var storedScores = ""
+            var scoreCatcher = function (json) { storedScores = json }
+            game.scoresSave.connect(scoreCatcher)
+            keyClick(Qt.Key_Return)
+            keyClick(Qt.Key_Return)
+            keyClick(Qt.Key_Return)
+            compare(game.highScores.length, 1)
+            compare(game.highScores[0].moves, 1)
+            compare(JSON.parse(storedScores)[0].moves, 1)
+            game.scoresSave.disconnect(scoreCatcher)
+            keyClick(Qt.Key_6)
+            keyClick(Qt.Key_Return)
             verify(!game.won)
+        }
+
+        function test_coin_gate_and_scoreboard_return() {
+            game.arcadeMode = "splash"
+            var startingMoves = game.moves
+            mouseClick(game, 36, 160)
+            compare(game.arcadeMode, "splash")
+            compare(game.moves, startingMoves)
+            keyClick(Qt.Key_Up)
+            compare(game.arcadeMode, "splash")
+            keyClick(Qt.Key_6)
+            compare(game.arcadeMode, "ready")
+            mouseClick(game, 36, 160)
+            compare(game.arcadeMode, "playing")
+            keyClick(Qt.Key_4)
+            compare(game.arcadeMode, "highscores")
+            keyClick(Qt.Key_4)
+            compare(game.arcadeMode, "playing")
         }
 
         function test_screenshots() {
@@ -132,6 +162,12 @@ Item {
             game.blink = true
             shot("shot-carry.png")
             press([Qt.Key_3, Qt.Key_Asterisk])
+            game.arcadeMode = "attract"
+            var attractDone = false
+            game.grabToImage(function (result) { attractDone = result.saveToFile("shot-attract.png") })
+            tryVerify(function () { return attractDone })
+            for (var c = 0; c < 4; c++)
+                compare(findChild(game, "attractCard" + c).value, [12, 24, 36, 48][c])
         }
     }
 }

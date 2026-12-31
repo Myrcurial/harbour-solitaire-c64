@@ -13,6 +13,12 @@ Page {
         defaultValue: ""
     }
 
+    ConfigurationValue {
+        id: storedScores
+        key: "/apps/harbour-solitaire-c64/highscores"
+        defaultValue: "[]"
+    }
+
     // Loaded separately so the game still runs if audio is unavailable.
     Loader {
         id: sounds
@@ -29,9 +35,11 @@ Page {
         anchors.centerIn: parent
         scale: Math.min(page.width / width, page.height / height)
         onSave: stored.value = json
+        onScoresSave: storedScores.value = json
         onSound: if (sounds.item) sounds.item.play(name)
         Component.onCompleted: {
             restore(stored.value)
+            restoreScores(storedScores.value)
             forceActiveFocus()
         }
     }
