@@ -19,11 +19,17 @@ Download the `.noarch.rpm` from [Releases](https://github.com/Myrcurial/harbour-
 | --- | --- |
 | D-pad, or 5 / 7 / 8 / 9 | move the cursor |
 | OK or 0 | auto mode: send the card to the obvious place. Manual mode: pick up, then drop |
+| 6 | insert a credit; press a direction or OK to start |
+| 4 | open or close the top-ten table without losing the current deal |
 | * | switch auto / manual |
 | 1 | undo (puts a carried card back first) |
 | 2, then 2 again | new game |
 | 3 | C64 blue or green monochrome (red suits are hollow) |
 | # | sound on or off |
+
+While idle, the title, card preview and high-score table cycle. Completing a
+deal can qualify for the local top ten; fewer moves rank higher. Enter three
+initials with 7/9 to change the selected letter and 5 to accept it.
 
 ### Touch
 
